@@ -1,0 +1,19 @@
+# 直下のイベント資料・名簿は原則すべて対象外
+/*
+!/.gitignore
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/pages.yml
+!/public/
+
+# 公開フォルダへの誤配置対策
+.DS_Store
+.env*
+*.pem
+*.key
+*.[cC][sS][vV]
+*.[xX][lL][sS]*
+*.tsv
+*.zip

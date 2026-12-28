@@ -1,0 +1,53 @@
+name: MinecraftDay 公開
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: minecraftday-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: check
+        name: 公開内容を確認
+        run: |
+          if [ -n "$(find public -type l -print -quit)" ]; then
+            echo '::error::公開フォルダにシンボリックリンクがあります'
+            exit 1
+          fi
+          if [ -s public/index.html ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice::public/index.html が未作成または空のため公開を見送ります'
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          path: public
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
