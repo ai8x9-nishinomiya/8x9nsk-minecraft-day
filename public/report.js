@@ -7,12 +7,62 @@ const oct = [
  ['sunset','午後｜水平線に沈む四角い太陽'],
  ['team','午後｜木々の間に集まった仲間たち']
 ];
+const dec = [
+ ['dec/p82','空から見た４つのお城'],
+ ['dec/p10','緑の足場の間にはトゲがいっぱい'],
+ ['dec/p67','オレンジの迷路を上からのぞくと…'],
+ ['dec/p94','溶岩のしましま階段'],
+ ['dec/p72','光る結晶とクモの巣のかべ'],
+ ['dec/p24','ジャンプで抜けられるかな？'],
+ ['dec/p83','氷の先に見えるゴールの光'],
+ ['dec/p76','ピストンの裏には何がある？'],
+ ['dec/p79','黄色と緑、どっちが登りやすい？']
+];
+const routes = [
+ ['トゲと迷路',['thorn',26,'トゲをよけて緑の足場をジャンプ！'],['purple',30,'黒いブロックの先は、クモの巣と迷路。']],
+ ['はしごと結晶',['ladder',29,'溶岩の坂をこえて、はしごに挑戦！'],['crystal',34,'結晶の列を通り、水色の部屋へ。']],
+ ['溶岩と水',['white',35,'溶岩に囲まれた白い道。どこを渡る？'],['water',48,'石の迷路と水の広場をこえて、上の階へ。']],
+ ['ピストンとハチミツ',['piston',32,'動くピストンの間をすり抜けよう！'],['honey',50,'溶岩の向こうにカラフルな段差。光が見えたらゴール！']]
+];
+function mountFilms(root){
+ root.innerHTML='<div class="routes" aria-label="お城を選ぶ"></div><video controls playsinline preload="none"></video><div class="chapters"></div><p aria-live="polite"></p>';
+ const video=root.querySelector('video'),tabs=root.querySelector('.routes'),parts=root.querySelector('.chapters');
+ function select(parent,options,action){
+  parent.replaceChildren();
+  options.forEach((label,i)=>{
+   const b=document.createElement('button');
+   if(parent===tabs){
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="var(--roof)" d="M11 1h9v4h-7v5h-2zM1 9h3v3h2V9h2v13H1zm15 0h2v3h2V9h3v13h-7z"/><path fill="#fff" d="M7 7h3v2h4V7h3v15H7zM3 15h2v3H3zm16 0h2v3h-2z"/><path fill="currentColor" d="M11 16h2v1h2v5H9v-5h2zm0-5h2v3h-2z"/></svg>';
+   }
+   b.append(label);
+   b.onclick=()=>{
+    for(const button of parent.children) button.setAttribute('aria-pressed',String(button===b));
+    action(i);
+   };
+   parent.append(b);
+  });
+  parent.firstChild.click();
+ }
+ select(tabs,routes.map(r=>r[0]),i=>{
+  root.dataset.castle=i;
+  const [title,...clips]=routes[i];
+  select(parts,clips.map((c,j)=>(j?'後半':'前半')+'　'+c[1]+'秒'),j=>{
+   const [key,,description]=clips[j];
+   video.pause();
+   video.poster='media/dec/'+key+'.jpg';
+   video.src='media/dec/'+key+'.mp4';
+   video.setAttribute('aria-label',title+' '+description+'（音声なし）');
+   root.querySelector('p').textContent=description;
+  });
+ });
+}
+
 const events = [
  {date:'2026-12-28',cover:'castle',thumbnail:'course.jpg',film:true,title:'チームで挑む！ 攻城戦',note:'攻城戦のコースの様子',
  lead:'お城を守るしかけをつくり、ほかのチームのお城にも挑戦するのが今回のミッション。動画には、緑のブロックの間にトゲが並ぶ道や、白いクモの巣が広がる階段が映っています。',
  ask:'足もとにトゲ、目の前にはクモの巣。きみならどこに逃げ道をつくる？',
  family:'作る側と挑む側を交代すると、設計したときには気づかなかった道の見え方を体験できます。「自分で歩いてみて、変えたくなったところは？」と聞いてみてください。',
- images:[['castle','12月のイベント告知イラスト']]},
+ images:dec},
  {date:'2026-11-23',cover:'village',title:'姉島と平島をつなごう',note:'ミッションのイメージイラスト',
  lead:'舞台は小笠原諸島の姉島（あねじま）と平島（ひらじま）。上陸した浜に港をつくり、動物を育てる牧場を用意して、二つの島を行き来できる村を目指す回です。',
  ask:'橋をかける？ 船で渡る？ 動物もいっしょに引っ越すなら、どっちがいいかな？',
@@ -43,7 +93,8 @@ function gallery(el,items){
  el.querySelectorAll("img").forEach((im,i)=>{const name=items[i][0];if(["team","group","castle","village","bridge"].includes(name)){im.srcset="media/"+name+"-sm.webp 800w, media/"+name+".webp 1600w";im.sizes="(max-width: 760px) 46vw, 440px"}});
  Array.from(el.children).forEach((button,i)=>button.onclick=()=>{slides=items;show(i);viewer.showModal()});
 }
-gallery($('#photos'),oct);
+gallery($('#photos'),dec);
+mountFilms($('.movies'));
 $('.controls button').onclick=()=>show(position-1);
 $('.controls button:last-child').onclick=()=>show(position+1);
 viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(position+1);if(e.key==='ArrowLeft')show(position-1)};
@@ -63,7 +114,7 @@ events.forEach(e=>{
   $('main video').pause();
   $('#date').textContent=date(e);
   $('article').innerHTML='<h2 id="title">'+e.title+'</h2><p>'+e.lead+'</p><div id="feature"></div><aside><b>きみならどうする？</b><p>'+e.ask+'</p></aside><h3>保護者の方へ</h3><p>'+e.family+'</p><div id="more"></div>';
-  if(e.film)$('#feature').append($('.film').cloneNode(true));
+  if(e.film){$('#feature').className='movies';mountFilms($('#feature'));}
   gallery($("#more"),e.images.filter(item=>e.film || item[0]!==e.cover));
   if(!e.film)$('#feature').innerHTML='<figure><button aria-label="画像を拡大"><img alt="'+e.note+'" src="media/'+e.cover+'.webp"></button><figcaption>'+e.note+'</figcaption></figure>';
   if(!e.film)$("#feature button").onclick=()=>{slides=e.images;show(slides.findIndex(item=>item[0]===e.cover));viewer.showModal()};
