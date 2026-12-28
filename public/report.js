@@ -101,20 +101,32 @@ viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(position+1);if(e.key==='ArrowL
 let start;
 viewer.ontouchstart=e=>start=e.touches[0].clientX;
 viewer.ontouchend=e=>{let d=start-e.changedTouches[0].clientX;if(Math.abs(d)>55)show(position+Math.sign(d))};
+function pauseVideos(root,except){
+ root.querySelectorAll('video').forEach(v=>{if(v!==except && !v.paused)v.pause()});
+}
+document.addEventListener('play',event=>{
+ if(event.target instanceof HTMLVideoElement)pauseVideos(document,event.target);
+},true);
 for(const dialog of [report,viewer]){
  dialog.querySelector('.close').onclick=()=>dialog.close();
  dialog.onclick=e=>{if(e.target===dialog && dialog===report && (e.clientX<dialog.offsetLeft||e.clientX>dialog.offsetLeft+dialog.offsetWidth||e.clientY<dialog.offsetTop||e.clientY>dialog.offsetTop+dialog.offsetHeight))dialog.close()};
- dialog.onclose=()=>dialog.querySelector('video')?.pause();
+ dialog.onclose=()=>pauseVideos(dialog);
 }
 events.forEach(e=>{
  const card=document.createElement('button');
  card.innerHTML='<b class="month">'+month(e)+'</b><img src="media/'+(e.thumbnail || e.cover+'-sm.webp')+'" alt="'+e.note+'"><span class="info"><b>'+date(e)+'</b><strong>'+e.title+'</strong><span>レポートをひらく　›</span></span>';
  $('#cards').append(card);
  card.onclick=()=>{
-  $('main video').pause();
+  pauseVideos(document);
   $('#date').textContent=date(e);
   $('article').innerHTML='<h2 id="title">'+e.title+'</h2><p>'+e.lead+'</p><div id="feature"></div><aside><b>きみならどうする？</b><p>'+e.ask+'</p></aside><h3>保護者の方へ</h3><p>'+e.family+'</p><div id="more"></div>';
-  if(e.film){$('#feature').className='movies';mountFilms($('#feature'));}
+  if(e.film){
+   $('#feature').className='movies';
+   mountFilms($('#feature'));
+   const classroom=$('#classroom').cloneNode(true);
+   classroom.removeAttribute('id');
+   $('#feature').after(classroom);
+  }
   gallery($("#more"),e.images.filter(item=>e.film || item[0]!==e.cover));
   if(!e.film)$('#feature').innerHTML='<figure><button aria-label="画像を拡大"><img alt="'+e.note+'" src="media/'+e.cover+'.webp"></button><figcaption>'+e.note+'</figcaption></figure>';
   if(!e.film)$("#feature button").onclick=()=>{slides=e.images;show(slides.findIndex(item=>item[0]===e.cover));viewer.showModal()};

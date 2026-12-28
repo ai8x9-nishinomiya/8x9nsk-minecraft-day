@@ -119,3 +119,9 @@ aside{background:#fff5cb;padding:18px;border-radius:10px}
 @media(min-width:760px){.routes{grid-template-columns:repeat(4,1fr)}.routes button{font-size:clamp(12px,1.65vw,16px)}}
 @media(max-width:360px){.routes svg{width:15px}.routes button{font-size:11px}}
 @media(max-width:600px){#album>p span{display:block}#album>p{text-wrap:wrap}}
+
+.classroom{max-width:960px;margin:36px auto 0;text-align:center}
+.classroom h3{color:#89528d;margin:0 0 8px;font-size:clamp(16px,4.6vw,23px)}
+.classroom p{font-size:clamp(14px,3.6vw,16px);text-wrap:balance}
+.classroom video{aspect-ratio:16/9;border:8px solid white;border-radius:20px;margin:14px auto 6px;box-sizing:content-box;width:calc(100% - 16px);background:#edf5ee}
+.classroom small{color:#546958}
