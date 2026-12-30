@@ -64,7 +64,21 @@ h3{margin:28px 0 15px;font-size:18px}
 .grid span{display:block;padding:9px 5px;line-height:1.55}
 #family{max-width:800px;margin:20px auto 56px}
 p+p{margin-top:12px}
-footer{background:#dcece1;color:#385d4b;padding:22px 0;font-size:14px}
+footer{
+ background:url(media/footer-grass.svg) left top repeat-x,
+            url(media/footer-pixels.svg) left top repeat #296d38;
+ color:#fff;padding:38px 0 22px;font-size:14px
+}
+footer .wrap{flex-wrap:wrap;gap:8px 24px}
+footer nav{gap:28px;padding:0;font-size:inherit}
+footer a{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+footer a:focus-visible{outline-color:#fff}
+footer small{width:100%;border-top:1px solid #ffffff66;padding-top:16px;font-size:13px;word-break:keep-all}
+@media(max-width:740px){
+ footer .wrap,footer nav{flex-direction:column;gap:0}
+ footer small{text-align:center;margin-top:10px;font-size:clamp(11px,3.2vw,13px)}
+}
 dialog{padding:0;border:none;color:inherit;width:min(96%,990px);max-width:100%;border-radius:15px;overscroll-behavior:contain}
 dialog::backdrop{background:#041912cb}
 .bar{background:white;padding:8px 5%;position:sticky;top:0;border-bottom:1px solid #eee;color:var(--green)}
