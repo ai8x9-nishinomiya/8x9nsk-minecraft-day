@@ -74,7 +74,54 @@ footer nav{gap:28px;padding:0;font-size:inherit}
 footer a{display:inline-flex;align-items:center;gap:5px;min-height:44px}
 footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 footer a:focus-visible{outline-color:#fff}
+footer .mc-credit{display:block;font:11px/1.5 system-ui,sans-serif;margin-top:5px}
+footer .mc-notice{display:block;font-size:12px;line-height:1.6;margin-top:4px;word-break:normal;text-wrap:pretty}
 footer small{width:100%;border-top:1px solid #ffffff66;padding-top:16px;font-size:13px;word-break:keep-all}
+@media (prefers-reduced-motion:no-preference){
+ footer{position:relative}
+ .cover{position:relative}
+ .name i{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+ .fx{position:absolute;z-index:2;pointer-events:none;image-rendering:pixelated}
+ .cover .sub{position:relative;z-index:3;text-shadow:0 0 3px #edf5ee,0 0 5px #edf5ee,0 0 8px #edf5ee}
+ .turf{position:absolute;inset:0 0 auto;display:grid;background:#533926;touch-action:manipulation}
+ .mine-frame{
+  --rim:clamp(40px,5vw,46px);--side:max(var(--rim),calc(50% - 450px));
+  position:relative;width:var(--page-width);margin-inline:calc((100% - var(--page-width))/2);
+  padding:var(--rim) 0;background:#533926
+ }
+ .mine-frame .book{width:calc(100% - 2 * var(--rim));max-width:900px;z-index:2}
+ .mine-frame .wink{top:auto;bottom:calc(100% + var(--rim) - 1px);translate:0 14%;right:-20px;width:clamp(48px,14vw,126px)}
+ @media(max-width:600px){
+  .mine-frame{--rim:32px}
+  .mine-frame .wink{right:-27px;width:clamp(42px,13.5vw,80px)}
+  .turf.bank button i,footer .turf button i{background-size:216px 18px}
+ }
+ .turf.bank button{aspect-ratio:auto;min-height:0}
+ .turf.bank button canvas{height:100%}
+ .bank.left,.bank.right{inset:var(--rim) auto var(--rim) 0;width:var(--side)}
+ .bank.right{left:auto;right:0}
+ .bank.upper,.bank.lower{height:var(--rim)}
+ .bank.lower{top:auto;bottom:0}
+ .bank .fx{z-index:3}
+ @media(max-width:480px){
+  .mine-frame .book figcaption{font-size:clamp(10px,3vw,12px);line-height:1.4;text-align:center}
+  .mine-frame .book figcaption button{flex-shrink:0}
+ }
+ .turf button{position:relative;aspect-ratio:1;min-width:0;touch-action:manipulation}
+ .turf button:focus-visible{outline:3px solid white;outline-offset:-3px}
+ .turf canvas{display:block;image-rendering:pixelated}
+ .turf button canvas{width:100%;pointer-events:none}
+ .turf button:hover canvas{filter:brightness(1.1)}
+ .turf button[aria-disabled=true] :is(canvas,i){visibility:hidden}
+ .chicken-run{position:absolute;bottom:100%;width:100%;height:130px;overflow:hidden;pointer-events:none;z-index:1}
+ .chicken-run canvas{position:absolute;bottom:0;left:0;image-rendering:pixelated}
+ .turf i{position:absolute;inset:0 0 auto;height:55%;background:url(media/footer-grass.svg) left top/288px 24px repeat-x;pointer-events:none}
+ footer:has(.turf){background-image:url(media/footer-pixels.svg);padding-top:calc(var(--depth,96px) + 15px)}
+ #cards button,.movies button{transition:transform 110ms ease-out}
+ #cards button:active,.movies button:active{transform:translateY(2px);transition-duration:40ms}
+ footer a[href="#top"]:is(:hover,:focus-visible,:active) span{animation:arrow-hop 320ms ease-out}
+ @keyframes arrow-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}}
+}
 @media(max-width:740px){
  footer .wrap,footer nav{flex-direction:column;gap:0}
  footer small{text-align:center;margin-top:10px;font-size:clamp(11px,3.2vw,13px)}
