@@ -320,7 +320,7 @@
  let walkId=0,waitId;
  function nextVisit(){
   clearTimeout(waitId);
-  if(!reduced.matches)waitId=setTimeout(walk,demo?2600:60000+Math.random()*60000);
+  if(!reduced.matches)waitId=setTimeout(walk,60000+Math.random()*60000);
  }
  function walk(){
   cancelAnimationFrame(walkId);
