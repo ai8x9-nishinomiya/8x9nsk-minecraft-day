@@ -18,6 +18,17 @@ const dec = [
  ['dec/p76','ピストンの裏には何がある？'],
  ['dec/p79','黄色と緑、どっちが登りやすい？']
 ];
+const decPM = [
+ ['pm/p20','空から見た５つのお城。どれに挑戦する？'],
+ ['pm/p6','黒いかべに並ぶ７つの扉。どこから入ろう？'],
+ ['pm/p38','溶岩の上の小さな足場をジャンプ！'],
+ ['pm/p12','白い道とクモの巣、見分けられるかな？'],
+ ['pm/p17','花の咲いたサボテンの間をすり抜けよう'],
+ ['pm/p18','溶岩と水の向こうに、緑の足場が見えるよ'],
+ ['pm/p16','パンダのとなりの石のかべ。ボタンはどこ？'],
+ ['pm/p22','丸い空間に浮かぶコース。矢印をたどってみよう'],
+ ['pm/p89','水の中で、手に持っているのは何かな？']
+];
 const routes = [
  ['トゲと迷路',['thorn',26,'トゲをよけて緑の足場をジャンプ！'],['purple',30,'黒いブロックの先は、クモの巣と迷路。']],
  ['はしごと結晶',['ladder',29,'溶岩の坂をこえて、はしごに挑戦！'],['crystal',34,'結晶の列を通り、水色の部屋へ。']],
@@ -72,28 +83,46 @@ const events = [
  lead:'海に囲まれた島に、みんなの拠点をつくる一日。午前の写真には木の家と石の階段、その横には緑と銅を組み合わせた塔が見えます。午後の海辺には、水面を大きく囲う四角い区画が登場しました。',
  ask:'木の家から海まで、どんな道をつくりたい？ 初めて来た人にもわかる目印を探そう。',
  family:'島を上から眺めた写真と、建物に近づいた写真を見比べてみてください。「ここからどこに行けるの？」と聞くと、建物同士のつながりにも目を向けられます。',
- images:oct}
+ images:oct},
+ {date:'2026-08-13',cover:'aug/scene4',thumbnail:'aug/scene4-sm.jpg',title:'みんなでチャンクを解放せよ！ 目指せエンドラ討伐！',note:'雪の村をぐるりと囲む青いかべ。どうやって外に出よう？',
+ lead:'今回の実行委員は、ハック西宮北口校の上級コースに通う生徒たち。イベントを企画し、冒険の舞台になるワールドも用意しました。みんなの目標は、力を合わせてエンダードラゴン（エンドラ）をたおすこと！',
+ greeting:true,
+ ask:'次のチャンクを開くには、原木があと13個。仲間とどうやって分担する？',
+ family:'同じ目標に向かって、必要な数を確かめる人、材料を集める人など、いろいろな役割が生まれる遊びです。原木や雪玉の写真を見ながら、「何が足りないか、どうやって仲間に伝えた？」と聞いてみてください。',
+ images:[
+  ['aug/scene4','雪の村をぐるりと囲む青いかべ。どうやって外に出よう？'],
+  ['aug/scene10','かべに原木と「13」の数字を発見！'],
+  ['aug/scene15','今度は雪玉を投げてチャンクを解放！'],
+  ['aug/scene19','空から見下ろすと、雪の村の道がこんなに遠くまで！'],
+  ['aug/scene24','紫のゲートをくぐってネザーへ'],
+  ['aug/scene33','ネザー要塞でブレイズに遭遇！'],
+  ['aug/scene41','いよいよエンドへ。炎をよけて、みんなでエンドラに挑戦！'],
+  ['aug/scene48','ついにエンドラの体力ゲージがゼロに！'],
+  ['aug/scene49','討伐成功！ 空いっぱいに広がる紫の光']
+ ]}
 ];
 const report=$('#report'),viewer=$('#viewer');
 // 開催日は YYYY-MM-DD。表示順と表紙は日付から決める。
 events.sort((a,b)=>b.date.localeCompare(a.date));
 const month=e=>Number(e.date.slice(5,7))+'月';
 const date=e=>e.date.replaceAll('-','.')+'（'+'日月火水木金土'[new Date(e.date).getUTCDay()]+'）';
+const photoURL=key=>'media/'+key+(/^(aug|pm)\//.test(key)?'.jpg':'.webp');
 let slides,position;
 function show(n){
  position=(n+slides.length)%slides.length;
  const [name,label]=slides[position];
- $('#viewer img').src='media/'+name+'.webp';
+ $('#viewer img').src=photoURL(name);
  $('#viewer img').alt=label;
  $('.controls span').textContent=(position+1)+' / '+slides.length+'　'+label;
 }
-function gallery(el,items){
+function gallery(el,items,album=items){
  el.className='grid';
- el.innerHTML=items.map(([name,label])=>'<button><img loading="lazy" src="media/'+name+'.webp" alt=""><span>'+label+'</span></button>').join('');
+ el.innerHTML=items.map(([name,label])=>'<button><img loading="lazy" src="'+photoURL(name)+'" alt=""><span>'+label+'</span></button>').join('');
  el.querySelectorAll("img").forEach((im,i)=>{const name=items[i][0];if(["team","group","castle","village","bridge"].includes(name)){im.srcset="media/"+name+"-sm.webp 800w, media/"+name+".webp 1600w";im.sizes="(max-width: 760px) 46vw, 440px"}});
- Array.from(el.children).forEach((button,i)=>button.onclick=()=>{slides=items;show(i);viewer.showModal()});
+ Array.from(el.children).forEach((button,i)=>button.onclick=()=>{slides=album;show(album.indexOf(items[i]));viewer.showModal()});
 }
 gallery($('#photos'),dec);
+gallery($('#photos-pm'),decPM);
 mountFilms($('.movies'));
 $('.controls button').onclick=()=>show(position-1);
 $('.controls button:last-child').onclick=()=>show(position+1);
@@ -125,11 +154,33 @@ events.forEach(e=>{
    mountFilms($('#feature'));
    const classroom=$('#classroom').cloneNode(true);
    classroom.removeAttribute('id');
-   $('#feature').after(classroom);
+   const afternoon=$('#afternoon').cloneNode(true);
+   afternoon.removeAttribute('id');
+   const morning=document.createElement('h3');
+   morning.textContent='午前　４つのお城に挑戦！';
+   $('#feature').before(morning);
+   const playPM=$('#play-pm').cloneNode(true);
+   playPM.removeAttribute('id');
+   const amTitle=document.createElement('h3'),pmTitle=document.createElement('h3');
+   amTitle.textContent='午前のアルバム';
+   pmTitle.textContent='午後のアルバム';
+   const pmPhotos=document.createElement('div');
+   gallery(pmPhotos,decPM);
+   $('#feature').after(classroom,amTitle,$('#more'),afternoon,playPM,pmTitle,pmPhotos);
   }
-  gallery($("#more"),e.images.filter(item=>e.film || item[0]!==e.cover));
-  if(!e.film)$('#feature').innerHTML='<figure><button aria-label="画像を拡大"><img alt="'+e.note+'" src="media/'+e.cover+'.webp"></button><figcaption>'+e.note+'</figcaption></figure>';
+  const remaining=e.images.filter(item=>e.film || item[0]!==e.cover);
+  gallery($("#more"),remaining,e.greeting ? e.images : remaining);
+  if(!e.film)$('#feature').innerHTML='<figure><button aria-label="画像を拡大"><img alt="'+e.note+'" src="'+photoURL(e.cover)+'"></button><figcaption>'+e.note+'</figcaption></figure>';
   if(!e.film)$("#feature button").onclick=()=>{slides=e.images;show(slides.findIndex(item=>item[0]===e.cover));viewer.showModal()};
+  if(e.greeting){
+   $('#feature').insertAdjacentHTML('afterbegin',`<section class="classroom">
+    <h3>実行委員がルールを説明！</h3>
+    <p>最初は、かべの向こうに進めません。指定されたアイテムをかべに向かって投げると、となりの区画（チャンク）が開いて、行ける場所が広がります。進むほど、必要な数が増えたり、レアなアイテムが求められたりするよ！</p>
+    <small>約53秒・音声あり</small>
+    <video controls playsinline preload="none" poster="media/aug/greeting.jpg" src="media/aug/greeting.mp4" aria-label="8月13日 実行委員のあいさつ（音声あり）"></video>
+   </section><h3>雪の村からエンドまで</h3>`);
+   $('#feature').after($('#more'));
+  }
   report.showModal();report.scrollTop=0;
  };
 });
@@ -144,7 +195,7 @@ function turn(step){
  img.srcset=['castle','village','bridge','team','group'].includes(key)
    ? 'media/'+key+'-sm.webp 800w, media/'+key+'.webp 1672w' : '';
  img.sizes='(max-width: 1260px) 92vw, 1160px';
- img.src='media/'+key+'.webp';
+ img.src=photoURL(key);
  img.alt=label;
  $('.book figcaption span').textContent=label;
 }
